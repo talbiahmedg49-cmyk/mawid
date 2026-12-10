@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mawid clinic booking</title>
+<meta name="claude:search" content="A mobile booking app for doctors and clinics in French, Arabic and English. Patients pick a doctor, choose a day and time and book, or chat with an AI assistant that answers and books for them. Doctors get their own schedule, message inbox and settings to confirm visits and switch AI auto-reply on or off. Looks like a clean phone app with a bottom tab bar, similar to Doctolib-style appointment apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, clinical, trustworthy everyday app
+   IDEA a clinic's appointment book in your pocket: a real shipped phone app
+   PICTURE the app itself: schedule with large hanging times, slot grid, chat
+   COLOUR white ground, ink, clinic blue lead, confirmed green, waiting amber
+   TYPE IBM Plex Sans Arabic for Latin and Arabic alike
+   LAYOUT full screen on phone; centred phone card on a blue field above 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1318);--ink:light-dark(#0f1f2b,#e7edf2);--mut:light-dark(#5a6b78,#98a9b6);--line:light-dark(#e2e8ed,#23303a);--soft:light-dark(#f1f5fa,#151e26);--pri:light-dark(#1450d2,#7aa2ff);--priS:light-dark(#e8efff,#17233d);--field:light-dark(#1450d2,#0a1c44);--ok:light-dark(#11784a,#5fd39b);--okS:light-dark(#e3f5ec,#123024);--wait:light-dark(#9a5700,#f2b45a);--waitS:light-dark(#fff2de,#33260f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{height:100%;display:grid;grid-template-rows:auto auto 1fr auto;background:var(--bg)}
+@media(min-width:600px){body{background:var(--field)}#app{max-width:440px;height:calc(100% - 40px);margin:20px auto;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,20,.35)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:21px;letter-spacing:-.01em}
+.brand svg{width:30px;height:30px}
+select,input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;width:100%}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+#lang{width:auto;padding:8px 10px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 16px 8px;background:var(--soft);border-radius:14px;padding:4px}
+.roles button{border:0;background:none;border-radius:11px;min-height:40px;font-weight:600;color:var(--mut);cursor:pointer}
+.roles button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+main{overflow-y:auto;padding:4px 16px 24px;-webkit-overflow-scrolling:touch}
+h2{font-size:24px;line-height:1.15;margin:10px 0 12px;letter-spacing:-.02em}
+h3{font-size:16px;margin:18px 0 8px}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+nav button{border:0;background:none;padding:8px 4px 10px;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mut);cursor:pointer;min-height:56px}
+nav button.on{color:var(--pri);font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--bg)}
+.doc{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:18px}
+.doc b{display:block;font-size:17px;line-height:1.25}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:12px;background:var(--pri);color:#fff;font-weight:600;min-height:44px;padding:0 18px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:var(--priS);color:var(--pri)}
+.btn.line{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.wide{width:100%}
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--pri);font-weight:600;padding:8px 0;min-height:44px;cursor:pointer}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;width:60px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 0;display:grid;justify-items:center;cursor:pointer}
+.days button b{font-size:20px;line-height:1.2}
+.days button span{font-size:13px;color:var(--mut)}
+.days button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.days button.on span{color:#dfe8ff}
+.days button:disabled{opacity:.35;cursor:default}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.slots button{border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.slots button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+form label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.c-pending{background:var(--waitS);color:var(--wait)}
+.c-confirmed{background:var(--okS);color:var(--ok)}
+.c-cancelled{background:var(--soft);color:var(--mut);text-decoration:line-through}
+.ex{background:var(--soft);color:var(--mut);font-weight:500}
+.appt{display:grid;grid-template-columns:4.2em 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.appt .tm{font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+.appt.x{opacity:.55}
+.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.acts .btn{min-height:40px;padding:0 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.stats div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mut)}
+.thread{display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--pri);color:#fff;border-end-end-radius:6px}
+.msg.them{align-self:flex-start;background:var(--soft);border-end-start-radius:6px}
+.msg small{display:block;font-size:12px;opacity:.75;margin-bottom:2px;font-weight:600}
+.compose{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
+.compose input{flex:1}
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pills button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.pills button.on{background:var(--priS);border-color:var(--pri);color:var(--pri);font-weight:600}
+.convo{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;cursor:pointer}
+.convo p{margin:2px 0 0;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.sw input{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;padding:0;border:0;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.sw input:checked{background:var(--ok)}
+.sw input:checked::after{inset-inline-start:25px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wd{display:flex;flex-wrap:wrap;gap:6px}
+.wd label{margin:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:500;cursor:pointer}
+.wd input{width:auto}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center;z-index:9}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><header class="top"><div class="brand">Mawid</div></header><div></div><main><p class="mut">Chargement…</p></main></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const T={
+en:{patient:'Patient',doctor:'Doctor',tDoctors:'Doctors',tMine:'My visits',tChat:'Assistant',tToday:'Schedule',tInbox:'Messages',tSettings:'Settings',search:'Search a doctor or specialty',nextFree:'Next free',noneFree:'No free slots soon',book:'Book',back:'Back',chooseDate:'Choose a day',chooseTime:'Choose a time',noSlots:'No free times this day.',name:'Your full name',phone:'Phone number',reason:'Reason for visit (optional)',confirm:'Confirm booking',booked:'Booked! The clinic will confirm soon.',pending:'Waiting',confirmed:'Confirmed',cancelled:'Cancelled',accept:'Confirm',cancel:'Cancel',noMine:'You have no appointments yet. Pick a doctor to book one.',viewing:'Viewing as',appts:'Appointments',waiting:'To confirm',free:'Free slots',noAppts:'No appointments this day.',chatTitle:'Ask the clinic',chatHello:'Hello! I can answer your questions and book an appointment for you. How can I help?',typeMsg:'Write a message…',send:'Send',aiOffNote:'Auto-reply is off. The doctor will answer you here.',aiFail:'The assistant is not available right now. Please book from the Doctors tab or try again later.',aiBusy:'Too many messages right now. Please wait a moment and try again.',aiTag:'AI assistant',drTag:'Doctor',noConvos:'No messages yet.',reply:'Reply as the doctor…',auto:'AI auto-reply',autoHelp:'The assistant answers patients in their language and can book free slots. It never gives a diagnosis.',notes:'Notes for the assistant',notesPh:'Prices, address, what to bring, parking…',hours:'Working hours',slot:'Appointment length',min:'min',days:'Work days',save:'Save settings',saved:'Settings saved',syncOn:'Data is saved online and synced.',syncOff:'Data is saved on this device only.',example:'Example',sampleNote:'Doctors and entries marked Example are sample data.',guest:'Patient',writing:'Writing…'},
+fr:{patient:'Patient',doctor:'Médecin',tDoctors:'Médecins',tMine:'Mes RDV',tChat:'Assistant',tToday:'Agenda',tInbox:'Messages',tSettings:'Réglages',search:'Chercher un médecin ou une spécialité',nextFree:'Prochain créneau',noneFree:'Aucun créneau bientôt',book:'Réserver',back:'Retour',chooseDate:'Choisissez un jour',chooseTime:'Choisissez une heure',noSlots:'Aucun créneau libre ce jour.',name:'Nom complet',phone:'Téléphone',reason:'Motif de la visite (facultatif)',confirm:'Confirmer le rendez-vous',booked:'Réservé ! La clinique va confirmer bientôt.',pending:'En attente',confirmed:'Confirmé',cancelled:'Annulé',accept:'Confirmer',cancel:'Annuler',noMine:"Vous n'avez pas encore de rendez-vous. Choisissez un médecin pour réserver.",viewing:'Vue de',appts:'Rendez-vous',waiting:'À confirmer',free:'Créneaux libres',noAppts:'Aucun rendez-vous ce jour.',chatTitle:'Écrire à la clinique',chatHello:'Bonjour ! Je peux répondre à vos questions et réserver un rendez-vous pour vous. Comment puis-je vous aider ?',typeMsg:'Écrire un message…',send:'Envoyer',aiOffNote:'La réponse automatique est désactivée. Le médecin vous répondra ici.',aiFail:"L'assistant n'est pas disponible pour le moment. Réservez depuis l'onglet Médecins ou réessayez plus tard.",aiBusy:'Trop de messages pour le moment. Patientez un instant puis réessayez.',aiTag:'Assistant IA',drTag:'Médecin',noConvos:'Aucun message pour le moment.',reply:'Répondre en tant que médecin…',auto:'Réponse automatique IA',autoHelp:"L'assistant répond aux patients dans leur langue et peut réserver les créneaux libres. Il ne pose jamais de diagnostic.",notes:"Notes pour l'assistant",notesPh:'Tarifs, adresse, documents à apporter, parking…',hours:'Horaires',slot:'Durée du rendez-vous',min:'min',days:'Jours de travail',save:'Enregistrer',saved:'Réglages enregistrés',syncOn:'Les données sont enregistrées en ligne et synchronisées.',syncOff:'Les données sont enregistrées sur cet appareil uniquement.',example:'Exemple',sampleNote:'Les médecins et les entrées marqués Exemple sont des données fictives.',guest:'Patient',writing:'Rédaction…'},
+ar:{patient:'مريض',doctor:'طبيب',tDoctors:'الأطباء',tMine:'مواعيدي',tChat:'المساعد',tToday:'الجدول',tInbox:'الرسائل',tSettings:'الإعدادات',search:'ابحث عن طبيب أو تخصص',nextFree:'أقرب موعد',noneFree:'لا توجد مواعيد قريبة',book:'احجز',back:'رجوع',chooseDate:'اختر اليوم',chooseTime:'اختر الوقت',noSlots:'لا توجد أوقات متاحة في هذا اليوم.',name:'الاسم الكامل',phone:'رقم الهاتف',reason:'سبب الزيارة (اختياري)',confirm:'تأكيد الحجز',booked:'تم الحجز! ستؤكد العيادة موعدك قريبا.',pending:'قيد الانتظار',confirmed:'مؤكد',cancelled:'ملغى',accept:'تأكيد',cancel:'إلغاء',noMine:'ليس لديك مواعيد بعد. اختر طبيبا لحجز موعد.',viewing:'العرض كـ',appts:'المواعيد',waiting:'بانتظار التأكيد',free:'أوقات متاحة',noAppts:'لا توجد مواعيد في هذا اليوم.',chatTitle:'راسل العيادة',chatHello:'مرحبا! يمكنني الإجابة عن أسئلتك وحجز موعد لك. كيف أساعدك؟',typeMsg:'اكتب رسالة…',send:'إرسال',aiOffNote:'الرد الآلي متوقف. سيرد عليك الطبيب هنا.',aiFail:'المساعد غير متاح حاليا. احجز من قسم الأطباء أو حاول لاحقا.',aiBusy:'رسائل كثيرة حاليا. انتظر قليلا ثم حاول مجددا.',aiTag:'المساعد الذكي',drTag:'الطبيب',noConvos:'لا توجد رسائل بعد.',reply:'رد بصفتك الطبيب…',auto:'الرد الآلي بالذكاء الاصطناعي',autoHelp:'يرد المساعد على المرضى بلغتهم ويمكنه حجز الأوقات المتاحة. لا يقدم أي تشخيص.',notes:'ملاحظات للمساعد',notesPh:'الأسعار، العنوان، ما يجب إحضاره، موقف السيارات…',hours:'ساعات العمل',slot:'مدة الموعد',min:'دقيقة',days:'أيام العمل',save:'حفظ الإعدادات',saved:'تم حفظ الإعدادات',syncOn:'البيانات محفوظة على الإنترنت ومتزامنة.',syncOff:'البيانات محفوظة على هذا الجهاز فقط.',example:'مثال',sampleNote:'الأطباء والعناصر المعلّمة بـ«مثال» بيانات تجريبية.',guest:'مريض',writing:'يكتب…'}};
+const LOC={en:'en-GB',fr:'fr-FR',ar:'ar-u-nu-latn'};
+const DOCS=[
+{id:'d1',col:'#1450d2',ini:'AB',name:{en:'Dr. Amina Benali',fr:'Dr Amina Benali',ar:'د. أمينة بن علي'},spec:{en:'Cardiologist',fr:'Cardiologue',ar:'طبيبة قلب'},clinic:{en:'El Nour Clinic',fr:'Clinique El Nour',ar:'عيادة النور'}},
+{id:'d2',col:'#c2410c',ini:'KH',name:{en:'Dr. Karim Haddad',fr:'Dr Karim Haddad',ar:'د. كريم حداد'},spec:{en:'Pediatrician',fr:'Pédiatre',ar:'طبيب أطفال'},clinic:{en:'Les Oliviers Medical Centre',fr:'Centre médical Les Oliviers',ar:'المركز الطبي الزيتون'}},
+{id:'d3',col:'#0f766e',ini:'SM',name:{en:'Dr. Sofia Mansouri',fr:'Dr Sofia Mansouri',ar:'د. صوفيا منصوري'},spec:{en:'Dentist',fr:'Dentiste',ar:'طبيبة أسنان'},clinic:{en:'Sourire Dental Practice',fr:'Cabinet dentaire Sourire',ar:'عيادة الابتسامة للأسنان'}},
+{id:'d4',col:'#7c3aed',ini:'YI',name:{en:'Dr. Youssef Idrissi',fr:'Dr Youssef Idrissi',ar:'د. يوسف الإدريسي'},spec:{en:'Dermatologist',fr:'Dermatologue',ar:'طبيب جلدية'},clinic:{en:'El Nour Clinic',fr:'Clinique El Nour',ar:'عيادة النور'}}];
+const DEF={start:'09:00',end:'17:00',slot:30,days:[0,1,2,3,4,6],auto:true,notes:''};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ls={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=q=>document.querySelector(q);
+const T0=today();
+const DEMO_A=[
+{id:'demo-1',demo:1,doctorId:'d1',date:T0,time:'09:00',patient:'Nadia K.',phone:'0555 12 34 56',reason:'Contrôle tension',status:'confirmed'},
+{id:'demo-2',demo:1,doctorId:'d1',date:T0,time:'10:30',patient:'Omar B.',phone:'0555 98 76 54',reason:'Bilan annuel',status:'pending'},
+{id:'demo-3',demo:1,doctorId:'d1',date:T0,time:'14:00',patient:'ليلى م.',phone:'0555 44 22 11',reason:'نتائج التحاليل',status:'confirmed'},
+{id:'demo-4',demo:1,doctorId:'d2',date:T0,time:'11:00',patient:'Sara T.',phone:'0555 33 21 00',reason:'Vaccination',status:'pending'}];
+const DEMO_M=[
+{id:'dm1',demo:1,convo:'demo-c1',doctorId:'d1',patient:'Yasmine',from:'patient',text:'Bonjour, est-ce que le docteur consulte samedi ?',at:Date.now()-5400000},
+{id:'dm2',demo:1,convo:'demo-c1',doctorId:'d1',patient:'Yasmine',from:'ai',text:'Bonjour Yasmine ! Oui, le Dr Benali consulte le samedi de 9h à 17h. Voulez-vous que je réserve un créneau ?',at:Date.now()-5390000},
+{id:'dm3',demo:1,convo:'demo-c2',doctorId:'d1',patient:'أحمد',from:'patient',text:'السلام عليكم، هل يمكنني حجز موعد غدا؟',at:Date.now()-1800000},
+{id:'dm4',demo:1,convo:'demo-c2',doctorId:'d1',patient:'أحمد',from:'ai',text:'وعليكم السلام! نعم، لدينا مواعيد متاحة غدا صباحا. ما الوقت الذي يناسبك؟',at:Date.now()-1790000}];
+const store={appts:ls.get('mawid-appts',{}),msgs:ls.get('mawid-msgs',{}),settings:ls.get('mawid-settings',{})};
+const me=ls.get('mawid-me',null)||{id:uid(),name:'',phone:''};ls.set('mawid-me',me);
+let mine=ls.get('mawid-mine',[]);
+const S={lang:ls.get('mawid-lang','fr'),role:'patient',tab:'doctors',q:'',bookDoc:null,bDate:null,bTime:null,chatDoc:'d1',viewDoc:'d1',dDate:T0,convo:null,typing:null,toBottom:false};
+let db=null;
+const t=k=>(T[S.lang]&&T[S.lang][k])||T.en[k]||k;
+const L=o=>o[S.lang]||o.en;
+const doc=id=>DOCS.find(d=>d.id===id)||DOCS[0];
+const sett=id=>Object.assign({},DEF,store.settings[id]||{});
+const appts=()=>DEMO_A.concat(Object.values(store.appts));
+const msgs=()=>DEMO_M.concat(Object.values(store.msgs)).sort((a,b)=>a.at-b.at);
+function put(kind,o){
+  if(o.demo)return render();
+  store[kind][o.id]=o;
+  if(db){db.doc(kind+'/'+o.id).set(o).catch(()=>toast(t('aiFail')))}else ls.set('mawid-'+kind,store[kind]);
+  render();
+}
+function slots(id,date){
+  const st=sett(id);if(!st.days.includes(pd(date).getDay()))return[];
+  const toM=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+  const taken=new Set(appts().filter(a=>a.doctorId===id&&a.date===date&&a.status!=='cancelled').map(a=>a.time));
+  const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),isT=date===today(),out=[];
+  for(let m=toM(st.start);m+Number(st.slot)<=toM(st.end);m+=Number(st.slot)){const tm=pad(Math.floor(m/60))+':'+pad(m%60);if(!taken.has(tm)&&!(isT&&m<=nowM))out.push(tm)}
+  return out;
+}
+function nextFree(id){for(let i=0;i<21;i++){const d=addD(today(),i),s=slots(id,d);if(s.length)return{d,s:s[0]}}return null}
+const fmtDay=(s,o)=>new Intl.DateTimeFormat(LOC[S.lang],o).format(pd(s));
+const fmtTime=ms=>new Intl.DateTimeFormat(LOC[S.lang],{hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
+const IC={doctors:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',mine:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',today:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>',inbox:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const chip=s=>`<span class="chip c-${s}">${t(s)}</span>`;
+const ex=o=>o.demo?` <span class="chip ex">${t('example')}</span>`:'';
+const av=d=>`<div class="av" style="background:${d.col}">${d.ini}</div>`;
+function dayStrip(id,sel,act,n){let h='';for(let i=0;i<n;i++){const d=addD(today(),i),dis=id&&!slots(id,d).length;h+=`<button data-act="${act}" data-v="${d}" class="${d===sel?'on':''}" ${dis?'disabled':''}><span>${esc(fmtDay(d,{weekday:'short'}))}</span><b>${pd(d).getDate()}</b></button>`}return `<div class="days">${h}</div>`}
+
+function vDoctors(){
+  if(S.bookDoc)return vBook();
+  const q=S.q.trim().toLowerCase();
+  const list=DOCS.filter(d=>!q||[d.name,d.spec,d.clinic].some(o=>Object.values(o).some(v=>v.toLowerCase().includes(q))));
+  return `<h2>${t('tDoctors')}</h2><input id="q" type="search" placeholder="${t('search')}" value="${esc(S.q)}">
+  <div style="height:12px"></div>${list.map(d=>{const n=nextFree(d.id);return `<div class="card"><div class="doc">${av(d)}<div><b>${L(d.name)}</b><span class="mut">${L(d.spec)} · ${L(d.clinic)}</span></div></div>
+  <div class="row"><span class="small">${n?`<span class="mut">${t('nextFree')}</span><br><b>${esc(fmtDay(n.d,{weekday:'long',day:'numeric',month:'short'}))} · <span dir="ltr">${n.s}</span></b>`:`<span class="mut">${t('noneFree')}</span>`}</span><button class="btn" data-act="book" data-v="${d.id}">${t('book')}</button></div></div>`}).join('')}
+  <p class="small mut">${t('sampleNote')}</p>`;
+}
+function vBook(){
+  const d=doc(S.bookDoc);if(!S.bDate){const n=nextFree(d.id);S.bDate=n?n.d:today()}
+  const sl=slots(d.id,S.bDate);
+  return `<button class="back" data-act="unbook"><svg class="ic flip" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${t('back')}</button>
+  <div class="doc">${av(d)}<div><b>${L(d.name)}</b><span class="mut">${L(d.spec)} · ${L(d.clinic)}</span></div></div>
+  <h3>${t('chooseDate')}</h3>${dayStrip(d.id,S.bDate,'bdate',14)}
+  <h3>${t('chooseTime')}</h3>${sl.length?`<div class="slots">${sl.map(s=>`<button data-act="btime" data-v="${s}" class="${s===S.bTime?'on':''}" dir="ltr">${s}</button>`).join('')}</div>`:`<p class="mut">${t('noSlots')}</p>`}
+  <form id="bform"><label for="bn">${t('name')}</label><input id="bn" required autocomplete="name" value="${esc(me.name)}">
+  <label for="bp">${t('phone')}</label><input id="bp" type="tel" autocomplete="tel" dir="ltr" value="${esc(me.phone)}">
+  <label for="br">${t('reason')}</label><input id="br">
+  <div style="height:16px"></div><button class="btn wide" ${S.bTime?'':'disabled'}>${t('confirm')}${S.bTime?` · ${esc(fmtDay(S.bDate,{day:'numeric',month:'short'}))} <span dir="ltr">${S.bTime}</span>`:''}</button></form>`;
+}
+function vMine(){
+  const list=appts().filter(a=>mine.includes(a.id)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  if(!list.length)return `<h2>${t('tMine')}</h2><div class="empty">${ic('mine')}<p>${t('noMine')}</p><button class="btn" data-act="tab" data-v="doctors">${t('tDoctors')}</button></div>`;
+  return `<h2>${t('tMine')}</h2>`+list.map(a=>{const d=doc(a.doctorId);return `<div class="card"><div class="row" style="margin:0"><b>${esc(fmtDay(a.date,{weekday:'long',day:'numeric',month:'long'}))}</b>${chip(a.status)}</div>
+  <div class="appt" style="border:0;padding-bottom:0"><div class="tm">${esc(a.time)}</div><div><b>${L(d.name)}</b><div class="mut small">${L(d.spec)} · ${L(d.clinic)}</div>${a.status!=='cancelled'&&a.date>=today()?`<div class="acts"><button class="btn line" data-act="pcancel" data-v="${a.id}">${t('cancel')}</button></div>`:''}</div></div></div>`}).join('');
+}
+function thread(list,mineSide){
+  return `<div class="thread" id="thread">${list.map(m=>{const isMe=m.from===mineSide||(mineSide==='doctor'&&m.from==='ai');const who=m.from==='ai'?t('aiTag'):m.from==='doctor'?t('drTag'):esc(m.patient);return `<div class="msg ${isMe?'me':'them'}"><small>${who} · ${esc(fmtTime(m.at))}</small>${esc(m.text)}</div>`}).join('')}${S.typing!==null?`<div class="msg them" id="typing"><small>${t('aiTag')}</small>${esc(S.typing||t('writing'))}</div>`:''}</div>`;
+}
+function vChat(){
+  const d=doc(S.chatDoc),st=sett(d.id),cv=me.id+'-'+d.id;
+  const list=msgs().filter(m=>m.convo===cv);
+  return `<h2>${t('chatTitle')}</h2><div class="pills">${DOCS.map(x=>`<button data-act="chatdoc" data-v="${x.id}" class="${x.id===d.id?'on':''}">${L(x.name)}</button>`).join('')}</div>
+  <div class="msg them" style="margin-top:8px"><small>${st.auto?t('aiTag'):L(d.name)}</small>${st.auto?t('chatHello'):t('aiOffNote')}</div>
+  ${thread(list,'patient')}
+  <form class="compose" id="cform"><input id="cm" placeholder="${t('typeMsg')}" autocomplete="off"><button class="btn" ${S.typing!==null?'disabled':''}>${t('send')}</button></form>`;
+}
+function docBar(){return `<label class="small mut" for="vd">${t('viewing')}</label><select id="vd">${DOCS.map(d=>`<option value="${d.id}" ${d.id===S.viewDoc?'selected':''}>${L(d.name)} · ${L(d.spec)}</option>`).join('')}</select>`}
+function vToday(){
+  const list=appts().filter(a=>a.doctorId===S.viewDoc&&a.date===S.dDate).sort((a,b)=>a.time.localeCompare(b.time));
+  const live=list.filter(a=>a.status!=='cancelled');
+  return docBar()+`<h2>${esc(fmtDay(S.dDate,{weekday:'long',day:'numeric',month:'long'}))}</h2>${dayStrip(null,S.dDate,'ddate',14)}
+  <div class="stats"><div><b>${live.length}</b><span>${t('appts')}</span></div><div><b>${live.filter(a=>a.status==='pending').length}</b><span>${t('waiting')}</span></div><div><b>${slots(S.viewDoc,S.dDate).length}</b><span>${t('free')}</span></div></div>
+  ${list.length?list.map(a=>`<div class="appt ${a.status==='cancelled'?'x':''}"><div class="tm">${esc(a.time)}</div><div><b>${esc(a.patient)}</b>${ex(a)}<div class="mut small">${esc(a.reason||'—')} · <span dir="ltr">${esc(a.phone||'')}</span></div><div class="acts">${chip(a.status)}${a.status==='pending'?`<button class="btn" data-act="st" data-s="confirmed" data-v="${a.id}">${t('accept')}</button>`:''}${a.status!=='cancelled'?`<button class="btn line" data-act="st" data-s="cancelled" data-v="${a.id}">${t('cancel')}</button>`:''}</div></div></div>`).join(''):`<div class="empty">${t('noAppts')}</div>`}`;
+}
+function vInbox(){
+  const all=msgs().filter(m=>m.doctorId===S.viewDoc);
+  if(S.convo){const list=all.filter(m=>m.convo===S.convo);return `<button class="back" data-act="closeconvo"><svg class="ic flip" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${t('back')}</button><h2>${esc(list[0]?list[0].patient:'')}</h2>${thread(list,'doctor')}<form class="compose" id="rform"><input id="rm" placeholder="${t('reply')}" autocomplete="off"><button class="btn">${t('send')}</button></form>`}
+  const conv={};all.forEach(m=>conv[m.convo]=m);
+  const rows=Object.values(conv).sort((a,b)=>b.at-a.at);
+  return docBar()+`<h2>${t('tInbox')}</h2><p class="small mut">${t('auto')}: <b>${sett(S.viewDoc).auto?'✓':'✕'}</b></p>`+(rows.length?rows.map(m=>`<button class="convo" data-act="openconvo" data-v="${esc(m.convo)}"><div class="row" style="margin:0"><b>${esc(m.patient)}${ex(m)}</b><span class="small mut">${esc(fmtTime(m.at))}</span></div><p>${m.from==='ai'?t('aiTag')+': ':''}${esc(m.text)}</p></button>`).join(''):`<div class="empty">${t('noConvos')}</div>`);
+}
+function vSettings(){
+  const st=sett(S.viewDoc),wd=[6,0,1,2,3,4,5];
+  return docBar()+`<h2>${t('tSettings')}</h2><form id="sform"><div class="card"><label class="sw" style="margin:0">${t('auto')}<input type="checkbox" id="sa" ${st.auto?'checked':''}></label><p class="small mut" style="margin:6px 0 0">${t('autoHelp')}</p>
+  <label for="sn">${t('notes')}</label><textarea id="sn" rows="3" placeholder="${t('notesPh')}">${esc(st.notes)}</textarea></div>
+  <div class="card"><label>${t('hours')}</label><div class="two"><input type="time" id="ss" value="${esc(st.start)}" dir="ltr"><input type="time" id="se" value="${esc(st.end)}" dir="ltr"></div>
+  <label for="sl">${t('slot')}</label><select id="sl">${[15,20,30,45,60].map(v=>`<option value="${v}" ${v==st.slot?'selected':''}>${v} ${t('min')}</option>`).join('')}</select>
+  <label>${t('days')}</label><div class="wd">${wd.map(i=>{const d=new Date(2024,0,7+i);return `<label><input type="checkbox" name="wd" value="${i}" ${st.days.includes(i)?'checked':''}>${esc(new Intl.DateTimeFormat(LOC[S.lang],{weekday:'short'}).format(d))}</label>`}).join('')}</div></div>
+  <button class="btn wide">${t('save')}</button></form><p class="small mut">${db?t('syncOn'):t('syncOff')}</p>`;
+}
+const TABS={patient:[['doctors','tDoctors'],['mine','tMine'],['chat','tChat']],doctor:[['today','tToday'],['inbox','tInbox'],['settings','tSettings']]};
+const VIEWS={doctors:vDoctors,mine:vMine,chat:vChat,today:vToday,inbox:vInbox,settings:vSettings};
+function render(){
+  const keep={};document.querySelectorAll('#app input[id],#app textarea[id]').forEach(e=>{if(e.type!=='checkbox')keep[e.id]=e.value});
+  const foc=document.activeElement&&document.activeElement.id;const m=$('main'),top=m?m.scrollTop:0;
+  const h=document.documentElement;h.lang=S.lang;h.dir=S.lang==='ar'?'rtl':'ltr';
+  $('#app').innerHTML=`<header class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" fill="var(--pri)"/><rect x="8" y="1" width="3" height="8" rx="1.5" fill="var(--ink)"/><rect x="21" y="1" width="3" height="8" rx="1.5" fill="var(--ink)"/><path d="M16 12v12M10 18h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Mawid</div>
+  <select id="lang" aria-label="Language">${[['fr','Français'],['ar','العربية'],['en','English']].map(([k,v])=>`<option value="${k}" ${k===S.lang?'selected':''}>${v}</option>`).join('')}</select></header>
+  <div class="roles"><button data-act="role" data-v="patient" class="${S.role==='patient'?'on':''}">${t('patient')}</button><button data-act="role" data-v="doctor" class="${S.role==='doctor'?'on':''}">${t('doctor')}</button></div>
+  <main>${VIEWS[S.tab]()}</main>
+  <nav>${TABS[S.role].map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?'on':''}">${ic(k)}${t(l)}</button>`).join('')}</nav>`;
+  for(const k in keep){const e=document.getElementById(k);if(e&&k!=='q'&&!e.value)e.value=keep[k]}
+  const nm=$('main');if(S.toBottom){nm.scrollTop=nm.scrollHeight;S.toBottom=false}else nm.scrollTop=top;
+  if(foc){const e=document.getElementById(foc);if(e&&e.focus){e.focus({preventScroll:true});if(e.setSelectionRange&&e.type!=='search'&&e.type!=='tel'&&e.type!=='time'&&e.value)try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}
+}
+let tt;function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)}
+function bookAppt(id,date,time,name,phone,reason){
+  if(!slots(id,date).includes(time))return false;
+  const a={id:uid(),doctorId:id,date,time,patient:name,phone:phone||'',reason:reason||'',status:'pending',createdAt:Date.now(),by:me.id};
+  mine.push(a.id);ls.set('mawid-mine',mine);put('appts',a);return a;
+}
+async function aiReply(id){
+  const cv=me.id+'-'+id,d=doc(id),st=sett(id);
+  const add=(text)=>put('msgs',{id:uid(),convo:cv,doctorId:id,patient:me.name||t('guest'),patientId:me.id,from:'ai',text,at:Date.now()});
+  let sample=null;try{sample=window.claude?await window.claude.use('sample'):null}catch(e){}
+  if(!sample){add(t('aiFail'));return}
+  const free=[];for(let i=0;i<7&&free.length<5;i++){const dd=addD(today(),i),s=slots(id,dd);if(s.length)free.push(dd+': '+s.slice(0,8).join(', '))}
+  const days=st.days.map(i=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]).join(', ');
+  const sys=`You are the booking assistant of ${d.name.en} (${d.spec.en}) at ${d.clinic.en}. Always reply in the same language as the patient's last message (French, Arabic or English), briefly and warmly, in plain text. You can tell patients the opening hours and free times, and book appointments with the tools. Before booking, make sure you have the patient's full name, the day and the time; a phone number is welcome. Never diagnose, never suggest treatment or medicine. If the patient describes urgent symptoms (chest pain, breathing problems, heavy bleeding, fainting), tell them to call the emergency number or go to the nearest emergency room now. Today is ${today()} (${new Date().toLocaleDateString('en-GB',{weekday:'long'})}). Hours: ${st.start}-${st.end}, appointments of ${st.slot} minutes. Work days: ${days}. Some free times: ${free.join(' | ')||'none this week'}. Notes from the doctor: ${st.notes||'none'}.`;
+  const hist=msgs().filter(m=>m.convo===cv).map(m=>({role:m.from==='patient'?'user':'assistant',content:m.text}));
+  const input=[];[{role:'user',content:sys+'\n\nThe conversation with the patient starts now.'},{role:'assistant',content:t('chatHello')}].concat(hist).forEach(m=>{const l=input[input.length-1];if(l&&l.role===m.role)l.content+='\n'+m.content;else input.push({...m})});
+  if(input[input.length-1].role!=='user')return;
+  S.typing='';S.toBottom=true;render();
+  const tools=[
+   {name:'list_free_times',description:'List free appointment times for a date (YYYY-MM-DD).',inputSchema:{type:'object',properties:{date:{type:'string'}},required:['date']},execute:({date})=>({date,free:slots(id,date)})},
+   {name:'book_appointment',description:'Book a free appointment. Status starts as waiting for the doctor to confirm.',inputSchema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD'},time:{type:'string',description:'HH:MM'},patient_name:{type:'string'},phone:{type:'string'},reason:{type:'string'}},required:['date','time','patient_name']},execute:({date,time,patient_name,phone,reason})=>{const a=bookAppt(id,date,time,patient_name,phone,reason);if(!a)throw new Error('That time is not free. Free times: '+slots(id,date).join(', '));if(!me.name){me.name=patient_name;ls.set('mawid-me',me)}return{booked:true,date,time,status:'waiting for confirmation'}}}];
+  try{
+    const r=await sample(input,{cache:false,tools,onText:({text})=>{S.typing=text;const e=$('#typing');if(e){e.lastChild.textContent=text;const m=$('main');m.scrollTop=m.scrollHeight}}});
+    S.typing=null;add((r.text||'').trim()||t('aiFail'));
+  }catch(e){S.typing=null;add(e&&e.code==='rate_limited'?t('aiBusy'):t('aiFail'))}
+  S.toBottom=true;render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const v=b.dataset.v;
+  switch(b.dataset.act){
+    case'role':S.role=v;S.tab=TABS[v][0][0];S.convo=null;break;
+    case'tab':S.tab=v;S.bookDoc=null;S.convo=null;if(v==='chat')S.toBottom=true;break;
+    case'book':S.bookDoc=v;S.bDate=null;S.bTime=null;break;
+    case'unbook':S.bookDoc=null;break;
+    case'bdate':S.bDate=v;S.bTime=null;break;
+    case'btime':S.bTime=v;break;
+    case'ddate':S.dDate=v;break;
+    case'chatdoc':S.chatDoc=v;S.toBottom=true;break;
+    case'openconvo':S.convo=v;S.toBottom=true;break;
+    case'closeconvo':S.convo=null;break;
+    case'st':{const a=appts().find(x=>x.id===v);if(a){a.status=b.dataset.s;put('appts',Object.assign({},a,a.demo?{}:{status:b.dataset.s}))}return}
+    case'pcancel':{const a=appts().find(x=>x.id===v);if(a)put('appts',Object.assign({},a,{status:'cancelled'}));return}
+  }
+  render();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='lang'){S.lang=e.target.value;ls.set('mawid-lang',S.lang);render()}
+  if(e.target.id==='vd'){S.viewDoc=e.target.value;S.convo=null;render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();try{q.setSelectionRange(p,p)}catch(_){}}});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='bform'){const n=$('#bn').value.trim();if(!n||!S.bTime){$('#bn').focus();return}
+    me.name=n;me.phone=$('#bp').value.trim();ls.set('mawid-me',me);
+    if(bookAppt(S.bookDoc,S.bDate,S.bTime,n,me.phone,$('#br').value.trim())){S.bookDoc=null;S.tab='mine';toast(t('booked'))}else{S.bTime=null;toast(t('noSlots'))}render()}
+  if(f.id==='cform'){const i=$('#cm'),txt=i.value.trim();if(!txt||S.typing!==null)return;i.value='';
+    put('msgs',{id:uid(),convo:me.id+'-'+S.chatDoc,doctorId:S.chatDoc,patient:me.name||t('guest'),patientId:me.id,from:'patient',text:txt,at:Date.now()});S.toBottom=true;render();
+    if(sett(S.chatDoc).auto)aiReply(S.chatDoc)}
+  if(f.id==='rform'){const i=$('#rm'),txt=i.value.trim();if(!txt)return;i.value='';const last=msgs().filter(m=>m.convo===S.convo).pop();
+    put('msgs',{id:uid(),convo:S.convo,doctorId:S.viewDoc,patient:last?last.patient:t('guest'),from:'doctor',text:txt,at:Date.now()});S.toBottom=true;render()}
+  if(f.id==='sform'){const days=[...document.querySelectorAll('input[name=wd]:checked')].map(x=>Number(x.value));
+    put('settings',{id:S.viewDoc,auto:$('#sa').checked,notes:$('#sn').value,start:$('#ss').value||DEF.start,end:$('#se').value||DEF.end,slot:Number($('#sl').value),days});toast(t('saved'))}
+});
+render();
+(async()=>{
+  try{const d=window.claude?await window.claude.use('db'):null;if(!d)return;db=d;
+    ['appts','msgs','settings'].forEach(k=>db.collection(k).onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();if(v&&v.id)o[v.id]=v});
+      const local=store[k];if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      for(const id in local)if(!o[id]){o[id]=local[id];db.doc(k+'/'+id).set(local[id]).catch(()=>{})}
+      store[k]=o;ls.set('mawid-'+k,o);render()},()=>{}));
+  }catch(e){db=null}
+})();
+}
+</script>
+</body>
+</html>
