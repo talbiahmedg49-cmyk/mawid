@@ -35,6 +35,7 @@ const en = {
   setupDoctor: 'Set up your clinic', setupDoctorHelp: 'Patients will see this information when they book.',
   error: 'Something went wrong. Please try again.', required: 'Please fill in the required fields.',
   loading: 'Loading…', account: 'Account',
+  hello: 'Hello', all: 'All', findCare: 'Find your doctor', morning: 'Morning', afternoon: 'Afternoon', todayLabel: 'Today', hoursShort: 'Hours', bookingFor: 'Booking with', welcomeDoctor: 'Your clinic today', yourDetails: 'Your details',
 };
 export type Dict = typeof en;
 
@@ -72,6 +73,7 @@ const fr: Dict = {
   setupDoctor: 'Configurez votre cabinet', setupDoctorHelp: 'Les patients verront ces informations au moment de réserver.',
   error: 'Une erreur est survenue. Veuillez réessayer.', required: 'Veuillez remplir les champs obligatoires.',
   loading: 'Chargement…', account: 'Compte',
+  hello: 'Bonjour', all: 'Tous', findCare: 'Trouvez votre médecin', morning: 'Matin', afternoon: 'Après-midi', todayLabel: "Aujourd'hui", hoursShort: 'Horaires', bookingFor: 'Rendez-vous avec', welcomeDoctor: "Votre cabinet aujourd'hui", yourDetails: 'Vos informations',
 };
 
 const ar: Dict = {
@@ -108,6 +110,7 @@ const ar: Dict = {
   setupDoctor: 'أعدّ عيادتك', setupDoctorHelp: 'سيرى المرضى هذه المعلومات عند الحجز.',
   error: 'حدث خطأ. حاول مرة أخرى.', required: 'يرجى ملء الحقول المطلوبة.',
   loading: 'جارٍ التحميل…', account: 'الحساب',
+  hello: 'مرحبا', all: 'الكل', findCare: 'ابحث عن طبيبك', morning: 'صباحا', afternoon: 'مساء', todayLabel: 'اليوم', hoursShort: 'ساعات العمل', bookingFor: 'موعد مع', welcomeDoctor: 'عيادتك اليوم', yourDetails: 'معلوماتك',
 };
 
 export const DICTS: Record<Lang, Dict> = { en, fr, ar };

@@ -12,6 +12,11 @@ const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h
 const LOCALES: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', ar: 'ar-u-nu-latn' };
 export const fmtDay = (s: string, lang: Lang, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(LOCALES[lang], opts).format(parseDay(s));
+/** Same, with only the first letter in capitals ("Samedi 12 décembre"). */
+export const fmtDayCap = (s: string, lang: Lang, opts: Intl.DateTimeFormatOptions) => {
+  const out = fmtDay(s, lang, opts);
+  return out.charAt(0).toUpperCase() + out.slice(1);
+};
 export const fmtClock = (iso: string, lang: Lang) =>
   new Intl.DateTimeFormat(LOCALES[lang], { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 export const weekdayName = (i: number, lang: Lang) =>

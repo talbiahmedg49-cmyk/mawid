@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { supabase } from '../../lib/supabase';
 import { useI18n } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { useRealtime } from '../../lib/realtime';
 import { fmtClock, fmtDay, ymd } from '../../lib/dates';
 import type { Conversation } from '../../lib/types';
-import { Avatar, C, Empty, H1, Loading, P, s } from '../../components/ui';
+import { Avatar, BackLink, Body, C, Card, Empty, Hero, Icon, Loading, Pill, Screen } from '../../components/ui';
 import { Thread } from '../../components/Thread';
 
 export function InboxScreen() {
@@ -27,11 +28,14 @@ export function InboxScreen() {
 
   if (open) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.bg }}>
-        <Pressable onPress={() => { setOpen(null); load(); }} accessibilityRole="button" style={{ padding: 16, paddingBottom: 4 }}>
-          <Text style={{ color: C.pri, fontWeight: '600', fontSize: 16 }}>{rtl ? '→' : '←'} {t.back}</Text>
-        </Pressable>
-        <Text style={{ fontSize: 22, fontWeight: '700', color: C.ink, paddingHorizontal: 16 }}>{open.patient_name || t.patient}</Text>
+      <View style={{ flex: 1, backgroundColor: C.page }}>
+        <LinearGradient colors={[C.pri, C.pri2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 14 }}>
+          <BackLink label={t.back} onPress={() => { setOpen(null); load(); }} onDark />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 }}>
+            <Avatar name={open.patient_name || '?'} size={44} />
+            <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff' }}>{open.patient_name || t.patient}</Text>
+          </View>
+        </LinearGradient>
         <Thread
           conversationId={open.id}
           side="doctor"
@@ -52,19 +56,28 @@ export function InboxScreen() {
   };
 
   return (
-    <ScrollView style={s.flex} contentContainerStyle={s.screen}>
-      <H1>{t.tInbox}</H1>
-      <P muted small>{t.autoReply}: {doctor.ai_auto_reply ? '✓' : '✕'}</P>
-      {convos === null ? <Loading /> : convos.length === 0 ? <Empty text={t.noConvos} /> : convos.map((c) => (
-        <Pressable key={c.id} onPress={() => setOpen(c)} accessibilityRole="button"
-          style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line }}>
-          <Avatar name={c.patient_name || '?'} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>{c.patient_name || t.patient}</Text>
-          </View>
-          <Text style={{ color: C.muted, fontSize: 13 }}>{when(c.updated_at)}</Text>
-        </Pressable>
-      ))}
-    </ScrollView>
+    <Screen>
+      <Hero title={t.tInbox}>
+        <Pill icon={doctor.ai_auto_reply ? 'sparkles' : 'pause-circle'} text={`${t.autoReply} ${doctor.ai_auto_reply ? '✓' : '✕'}`}
+          color={doctor.ai_auto_reply ? C.ok : C.muted} bg="#fff" />
+      </Hero>
+      <Body overlap={false}>
+        {convos === null ? <Loading /> : convos.length === 0 ? <Card><Empty icon="chatbubbles-outline" text={t.noConvos} /></Card> : (
+          <Card style={{ padding: 4 }}>
+            {convos.map((c, i) => (
+              <Pressable key={c.id} onPress={() => setOpen(c)} accessibilityRole="button"
+                style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 12, borderTopWidth: i ? 1 : 0, borderColor: C.line }}>
+                <Avatar name={c.patient_name || '?'} size={46} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>{c.patient_name || t.patient}</Text>
+                  <Text style={{ color: C.muted, fontSize: 13 }}>{when(c.updated_at)}</Text>
+                </View>
+                <Icon name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={C.muted} />
+              </Pressable>
+            ))}
+          </Card>
+        )}
+      </Body>
+    </Screen>
   );
 }

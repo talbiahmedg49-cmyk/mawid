@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { weekdayName } from '../lib/dates';
-import { Banner, Button, C, Card, Field, H1, H2, P, Screen } from '../components/ui';
+import { Banner, Body, Button, C, Card, Field, H2, Hero, Icon, P, Screen } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -49,52 +49,59 @@ export function DoctorSettings({ setup = false }: { setup?: boolean }) {
 
   return (
     <Screen>
-      <H1>{setup ? t.setupDoctor : t.tSettings}</H1>
-      {setup && <P muted style={{ marginBottom: 12 }}>{t.setupDoctorHelp}</P>}
-      {doctor && !doctor.verified && <Banner text={t.notVerified} />}
+      <Hero title={setup ? t.setupDoctor : t.tSettings} subtitle={setup ? t.setupDoctorHelp : undefined} />
+      <Body>
+        {doctor && !doctor.verified && <Banner text={t.notVerified} />}
 
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink, flex: 1 }}>{t.autoReply}</Text>
-          <Switch value={f.ai_auto_reply} onValueChange={(v) => set('ai_auto_reply', v)} trackColor={{ true: C.ok, false: C.line }} accessibilityLabel={t.autoReply} />
-        </View>
-        <P muted small style={{ marginTop: 6, marginBottom: 12 }}>{t.autoReplyHelp}</P>
-        <Field label={t.aiNotes} placeholder={t.aiNotesPh} value={f.ai_notes} onChangeText={(v) => set('ai_notes', v)} multiline maxLength={1500} />
-      </Card>
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.okSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="sparkles" size={20} color={C.ok} />
+            </View>
+            <Text style={{ fontWeight: '800', fontSize: 17, color: C.ink, flex: 1 }}>{t.autoReply}</Text>
+            <Switch value={f.ai_auto_reply} onValueChange={(v) => set('ai_auto_reply', v)} trackColor={{ true: C.ok, false: C.line }} thumbColor="#fff" accessibilityLabel={t.autoReply} />
+          </View>
+          <P muted small style={{ marginTop: 10, marginBottom: 14 }}>{t.autoReplyHelp}</P>
+          <Field label={t.aiNotes} placeholder={t.aiNotesPh} value={f.ai_notes} onChangeText={(v) => set('ai_notes', v)} multiline maxLength={1500} />
+        </Card>
 
-      <H2>{t.profileSection}</H2>
-      <Field label={t.displayName} value={f.display_name} onChangeText={(v) => set('display_name', v)} />
-      <Field label={t.specialty} value={f.specialty} onChangeText={(v) => set('specialty', v)} />
-      <Field label={t.clinic} value={f.clinic} onChangeText={(v) => set('clinic', v)} />
-      <Field label={t.address} value={f.address} onChangeText={(v) => set('address', v)} />
+        <H2>{t.profileSection}</H2>
+        <Card>
+          <Field label={t.displayName} icon="person-outline" value={f.display_name} onChangeText={(v) => set('display_name', v)} />
+          <Field label={t.specialty} icon="medical-outline" value={f.specialty} onChangeText={(v) => set('specialty', v)} />
+          <Field label={t.clinic} icon="business-outline" value={f.clinic} onChangeText={(v) => set('clinic', v)} />
+          <Field label={t.address} icon="location-outline" value={f.address} onChangeText={(v) => set('address', v)} />
+        </Card>
 
-      <H2>{t.hours}</H2>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <View style={{ flex: 1 }}><Field label={t.from} value={f.start_time} onChangeText={(v) => set('start_time', v)} placeholder="09:00" maxLength={5} /></View>
-        <View style={{ flex: 1 }}><Field label={t.to} value={f.end_time} onChangeText={(v) => set('end_time', v)} placeholder="17:00" maxLength={5} /></View>
-      </View>
-      <Field label={t.slotLen} value={f.slot_minutes} onChangeText={(v) => set('slot_minutes', v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={3} />
-      <Field label={t.timezone} value={f.timezone} onChangeText={(v) => set('timezone', v)} autoCapitalize="none" />
+        <H2>{t.hours}</H2>
+        <Card>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}><Field label={t.from} icon="sunny-outline" value={f.start_time} onChangeText={(v) => set('start_time', v)} placeholder="09:00" maxLength={5} /></View>
+            <View style={{ flex: 1 }}><Field label={t.to} icon="moon-outline" value={f.end_time} onChangeText={(v) => set('end_time', v)} placeholder="17:00" maxLength={5} /></View>
+          </View>
+          <Field label={t.slotLen} icon="hourglass-outline" value={f.slot_minutes} onChangeText={(v) => set('slot_minutes', v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={3} />
+          <Field label={t.timezone} icon="globe-outline" value={f.timezone} onChangeText={(v) => set('timezone', v)} autoCapitalize="none" />
+          <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink, marginBottom: 8 }}>{t.workDays}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {[6, 0, 1, 2, 3, 4, 5].map((d) => {
+              const on = f.work_days.includes(d);
+              return (
+                <Pressable key={d} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+                  onPress={() => set('work_days', on ? f.work_days.filter((x) => x !== d) : [...f.work_days, d].sort())}
+                  style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1.5,
+                    borderColor: on ? C.pri : C.line, backgroundColor: on ? C.pri : C.bg }}>
+                  <Text style={{ color: on ? '#fff' : C.ink, fontWeight: '700', fontSize: 13 }}>{weekdayName(d, lang)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
 
-      <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink, marginBottom: 6 }}>{t.workDays}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
-        {[6, 0, 1, 2, 3, 4, 5].map((d) => {
-          const on = f.work_days.includes(d);
-          return (
-            <Pressable key={d} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
-              onPress={() => set('work_days', on ? f.work_days.filter((x) => x !== d) : [...f.work_days, d].sort())}
-              style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: 'center', borderRadius: 10, borderWidth: 1,
-                borderColor: on ? C.pri : C.line, backgroundColor: on ? C.priSoft : C.bg }}>
-              <Text style={{ color: on ? C.pri : C.ink, fontWeight: '600' }}>{weekdayName(d, lang)}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {msg && <Banner kind={msg.kind} text={msg.text} />}
-      <Button label={t.save} onPress={save} busy={busy} />
-      {!setup && <AccountSection />}
-      {setup && <View style={{ marginTop: 24 }}><Button kind="line" label={t.signOut} onPress={() => supabase.auth.signOut()} /></View>}
+        {msg && <Banner kind={msg.kind} text={msg.text} />}
+        <Button icon="save-outline" label={t.save} onPress={save} busy={busy} />
+        {!setup && <AccountSection />}
+        {setup && <View style={{ marginTop: 16 }}><Button kind="line" icon="log-out-outline" label={t.signOut} onPress={() => supabase.auth.signOut()} /></View>}
+      </Body>
     </Screen>
   );
 }
@@ -115,21 +122,22 @@ export function AccountSection() {
   }
 
   return (
-    <View style={{ marginTop: 8 }}>
+    <View>
       <H2>{t.account}</H2>
-      <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink, marginBottom: 6 }}>{t.language}</Text>
-      <View style={{ alignItems: 'flex-start', marginBottom: 12 }}><LangPicker /></View>
-      <Field label={t.fullName} value={name} onChangeText={(v) => { setName(v); setSaved(false); }} />
-      <Field label={t.phone} value={phone} onChangeText={(v) => { setPhone(v); setSaved(false); }} keyboardType="phone-pad" />
-      {saved && <Banner kind="ok" text={t.saved} />}
-      <Button kind="ghost" label={t.save} onPress={save} />
-      <View style={{ height: 24 }} />
-      <Button kind="line" label={t.signOut} onPress={() => supabase.auth.signOut()} />
+      <Card>
+        <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink, marginBottom: 8 }}>{t.language}</Text>
+        <View style={{ alignItems: 'flex-start', marginBottom: 16 }}><LangPicker /></View>
+        <Field label={t.fullName} icon="person-outline" value={name} onChangeText={(v) => { setName(v); setSaved(false); }} />
+        <Field label={t.phone} icon="call-outline" value={phone} onChangeText={(v) => { setPhone(v); setSaved(false); }} keyboardType="phone-pad" />
+        {saved && <Banner kind="ok" text={t.saved} />}
+        <Button kind="ghost" icon="save-outline" label={t.save} onPress={save} />
+      </Card>
+      <Button kind="danger" icon="log-out-outline" label={t.signOut} onPress={() => supabase.auth.signOut()} style={{ marginTop: 4 }} />
     </View>
   );
 }
 
 export function PatientSettings() {
   const { t } = useI18n();
-  return <Screen><H1>{t.tSettings}</H1><AccountSection /></Screen>;
+  return <Screen><Hero title={t.tSettings} /><Body><AccountSection /></Body></Screen>;
 }

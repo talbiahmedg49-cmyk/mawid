@@ -10,8 +10,7 @@ import { supabase, isConfigured } from './src/lib/supabase';
 import { DICTS, I18nContext, useI18n } from './src/lib/i18n';
 import { SessionContext, useSession } from './src/lib/session';
 import type { Doctor, Lang, Profile } from './src/lib/types';
-import { C, Loading } from './src/components/ui';
-import { LangPicker } from './src/components/LangPicker';
+import { C, Icon, Loading, type IconName } from './src/components/ui';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { DoctorsScreen } from './src/screens/patient/DoctorsScreen';
 import { MyVisitsScreen } from './src/screens/patient/MyVisitsScreen';
@@ -72,8 +71,8 @@ export default function App() {
     <SafeAreaProvider>
       <I18nContext.Provider value={i18n}>
         <SessionContext.Provider value={sessionCtx}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: C.bg, direction: i18n.rtl ? 'rtl' : 'ltr' }} edges={['top', 'left', 'right']}>
-            <StatusBar style="dark" />
+          <SafeAreaView style={{ flex: 1, backgroundColor: C.pri, direction: i18n.rtl ? 'rtl' : 'ltr' }} edges={['top', 'left', 'right']}>
+            <StatusBar style="light" />
             {booting ? <Loading /> : !session ? <AuthScreen /> : !profile ? <Loading /> : <Main />}
           </SafeAreaView>
         </SessionContext.Provider>
@@ -97,36 +96,36 @@ function Main() {
     ? [['schedule', t.tSchedule], ['inbox', t.tInbox], ['settings', t.tSettings]]
     : [['doctors', t.tDoctors], ['mine', t.tMine], ['chat', t.tChat], ['settings', t.tSettings]];
 
-  return (
-    <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: C.line }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: C.pri, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18, lineHeight: 20 }}>+</Text>
-          </View>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: C.ink }}>{t.appName}</Text>
-        </View>
-        <LangPicker />
-      </View>
+  const icons: Record<Tab, [IconName, IconName]> = {
+    doctors: ['search', 'search-outline'], mine: ['calendar', 'calendar-outline'], chat: ['chatbubbles', 'chatbubbles-outline'],
+    settings: ['person-circle', 'person-circle-outline'], schedule: ['today', 'today-outline'], inbox: ['chatbubbles', 'chatbubbles-outline'],
+  };
 
+  return (
+    <View style={{ flex: 1, backgroundColor: C.page }}>
       <View style={{ flex: 1 }}>
         {tab === 'doctors' && <DoctorsScreen onBooked={() => { setNotice(t.booked); setTab('mine'); }} />}
-        {tab === 'mine' && <MyVisitsScreen notice={notice} />}
+        {tab === 'mine' && <MyVisitsScreen notice={notice} onFindDoctor={() => setTab('doctors')} />}
         {tab === 'chat' && <PatientChatScreen />}
         {tab === 'schedule' && <ScheduleScreen />}
         {tab === 'inbox' && <InboxScreen />}
         {tab === 'settings' && (isDoctor ? <DoctorSettings /> : <PatientSettings />)}
       </View>
 
-      <SafeAreaView edges={['bottom']} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: C.line, backgroundColor: C.bg }}>
-        {tabs.map(([key, label]) => (
-          <Pressable key={key} onPress={() => { setTab(key); if (key !== 'mine') setNotice(null); }}
-            accessibilityRole="tab" accessibilityState={{ selected: tab === key }}
-            style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ width: 24, height: 3, borderRadius: 2, marginBottom: 6, backgroundColor: tab === key ? C.pri : 'transparent' }} />
-            <Text style={{ fontSize: 13, fontWeight: tab === key ? '700' : '500', color: tab === key ? C.pri : C.muted }}>{label}</Text>
-          </Pressable>
-        ))}
+      <SafeAreaView edges={['bottom']} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: C.line, backgroundColor: C.bg, paddingTop: 6 }}>
+        {tabs.map(([key, label]) => {
+          const on = tab === key;
+          return (
+            <Pressable key={key} onPress={() => { setTab(key); if (key !== 'mine') setNotice(null); }}
+              accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
+              style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+              <View style={{ paddingHorizontal: 16, paddingVertical: 4, borderRadius: 99, backgroundColor: on ? C.priSoft : 'transparent' }}>
+                <Icon name={icons[key][on ? 0 : 1]} size={22} color={on ? C.pri : C.muted} />
+              </View>
+              <Text style={{ fontSize: 12, fontWeight: on ? '700' : '500', color: on ? C.pri : C.muted }}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </SafeAreaView>
     </View>
   );

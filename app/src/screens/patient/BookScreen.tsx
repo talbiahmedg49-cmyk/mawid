@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { supabase } from '../../lib/supabase';
 import { useI18n } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
-import { addDays, fmtDay, freeSlots, parseDay, today } from '../../lib/dates';
+import { addDays, fmtDay, fmtDayCap, freeSlots, parseDay, today } from '../../lib/dates';
 import type { Doctor } from '../../lib/types';
-import { Avatar, Banner, Button, C, DayStrip, Field, H2, Loading, P, Screen } from '../../components/ui';
+import { Avatar, BackLink, Banner, Body, Button, C, Card, DayStrip, Field, H2, Icon, Loading, P, Screen, s } from '../../components/ui';
 
 export function BookScreen({ doctor, onBack, onBooked }: { doctor: Doctor; onBack: () => void; onBooked: () => void }) {
-  const { t, lang, rtl } = useI18n();
+  const { t, lang } = useI18n();
   const { profile } = useSession();
   const isOpen = (d: string) => doctor.work_days.includes(parseDay(d).getDay());
   const firstOpen = Array.from({ length: 14 }, (_, i) => addDays(today(), i)).find(isOpen) ?? today();
@@ -44,43 +45,74 @@ export function BookScreen({ doctor, onBack, onBooked }: { doctor: Doctor; onBac
     onBooked();
   }
 
+  const morning = (slots ?? []).filter((x) => x < '12:00');
+  const afternoon = (slots ?? []).filter((x) => x >= '12:00');
+  const grid = (list: string[]) => (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {list.map((x) => {
+        const on = x === time;
+        return (
+          <Pressable key={x} onPress={() => setTime(x)} accessibilityRole="button" accessibilityState={{ selected: on }}
+            style={{ width: 76, minHeight: 46, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
+              borderColor: on ? C.pri : C.line, backgroundColor: on ? C.pri : C.bg }}>
+            <Text style={{ fontWeight: '700', fontSize: 16, color: on ? '#fff' : C.ink }}>{x}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
   return (
-    <Screen>
-      <Pressable onPress={onBack} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ color: C.pri, fontWeight: '600', fontSize: 16 }}>{rtl ? '→' : '←'} {t.back}</Text>
-      </Pressable>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 6 }}>
-        <Avatar name={doctor.display_name} />
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: C.ink }}>{doctor.display_name}</Text>
-          <P muted>{[doctor.specialty, doctor.clinic].filter(Boolean).join(' · ')}</P>
-        </View>
+    <View style={{ flex: 1, backgroundColor: C.page }}>
+      <Screen>
+        <LinearGradient colors={[C.pri, C.pri2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 }}>
+          <BackLink label={t.back} onPress={onBack} onDark />
+          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', marginTop: 8, marginBottom: 18 }}>
+            <Avatar name={doctor.display_name} size={58} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: '#cfdcff', fontSize: 14 }}>{t.bookingFor}</Text>
+              <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff' }}>{doctor.display_name}</Text>
+              <Text style={{ color: '#d8e3ff', fontSize: 15 }}>{[doctor.specialty, doctor.clinic].filter(Boolean).join(' · ')}</Text>
+            </View>
+          </View>
+          <DayStrip value={day} onChange={setDay} isOpen={isOpen} onDark />
+        </LinearGradient>
+
+        <Body overlap={false}>
+          <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink, marginBottom: 12 }}>
+            {fmtDayCap(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </Text>
+          {slots === null ? <Loading /> : slots.length === 0 ? <Banner text={t.noSlots} /> : (
+            <Card>
+              {morning.length > 0 && (<>
+                <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 10 }}>
+                  <Icon name="sunny-outline" size={18} color={C.wait} /><Text style={{ fontWeight: '700', color: C.ink }}>{t.morning}</Text>
+                </View>
+                {grid(morning)}
+              </>)}
+              {afternoon.length > 0 && (<>
+                <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 10, marginTop: morning.length ? 18 : 0 }}>
+                  <Icon name="partly-sunny-outline" size={18} color={C.pri} /><Text style={{ fontWeight: '700', color: C.ink }}>{t.afternoon}</Text>
+                </View>
+                {grid(afternoon)}
+              </>)}
+            </Card>
+          )}
+
+          <H2>{t.yourDetails}</H2>
+          <Card>
+            <Field label={t.fullName} icon="person-outline" value={name} onChangeText={setName} />
+            <Field label={t.phone} icon="call-outline" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+            <Field label={t.reason} icon="document-text-outline" value={reason} onChangeText={setReason} maxLength={300} />
+          </Card>
+          {msg && <Banner kind="error" text={msg} />}
+        </Body>
+      </Screen>
+
+      <View style={[{ padding: 16, paddingTop: 12, backgroundColor: C.bg, borderTopWidth: 1, borderColor: C.line }]}>
+        {time && <P muted small style={{ textAlign: 'center', marginBottom: 8 }}>{fmtDay(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })} · {time}</P>}
+        <Button busy={busy} disabled={!time} icon="checkmark-circle" label={t.confirmBooking} onPress={book} />
       </View>
-
-      <H2>{t.chooseDay}</H2>
-      <DayStrip value={day} onChange={setDay} isOpen={isOpen} />
-
-      <H2>{t.chooseTime}</H2>
-      {slots === null ? <Loading /> : slots.length === 0 ? <P muted>{t.noSlots}</P> : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {slots.map((s) => (
-            <Pressable key={s} onPress={() => setTime(s)} accessibilityRole="button" accessibilityState={{ selected: s === time }}
-              style={{ width: 78, minHeight: 44, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center',
-                borderColor: s === time ? C.pri : C.line, backgroundColor: s === time ? C.pri : C.bg }}>
-              <Text style={{ fontWeight: '600', fontSize: 16, color: s === time ? '#fff' : C.ink }}>{s}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      <View style={{ height: 18 }} />
-      <Field label={t.fullName} value={name} onChangeText={setName} />
-      <Field label={t.phone} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-      <Field label={t.reason} value={reason} onChangeText={setReason} maxLength={300} />
-      {msg && <Banner kind="error" text={msg} />}
-      <Button busy={busy} disabled={!time}
-        label={time ? `${t.confirmBooking} · ${fmtDay(day, lang, { day: 'numeric', month: 'short' })} ${time}` : t.confirmBooking}
-        onPress={book} />
-    </Screen>
+    </View>
   );
 }

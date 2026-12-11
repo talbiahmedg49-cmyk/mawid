@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import { useI18n } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { useRealtime } from '../../lib/realtime';
-import { fmtDay, freeSlots, hhmm, today } from '../../lib/dates';
+import { fmtDayCap, freeSlots, hhmm, today } from '../../lib/dates';
 import type { Appointment, Status } from '../../lib/types';
-import { Banner, Button, C, DayStrip, Empty, H1, Loading, P, StatusChip, s } from '../../components/ui';
+import { Banner, Body, Button, C, Card, DayStrip, Empty, Hero, Icon, Loading, Pill, Screen, StatusChip } from '../../components/ui';
 
 export function ScheduleScreen() {
   const { t, lang } = useI18n();
@@ -32,38 +32,58 @@ export function ScheduleScreen() {
   if (!doctor) return <Loading />;
   const live = (list ?? []).filter((a) => a.status !== 'cancelled');
   const free = list ? freeSlots(doctor, day, live.map((a) => a.start_time)).length : 0;
+  const stats: [number, string, string, string][] = [
+    [live.length, t.appts, C.pri, 'calendar'],
+    [live.filter((a) => a.status === 'pending').length, t.toConfirm, C.wait, 'time'],
+    [free, t.free, C.ok, 'add-circle'],
+  ];
+  const statusColor = { pending: C.wait, confirmed: C.ok, cancelled: C.line };
 
   return (
-    <ScrollView style={s.flex} contentContainerStyle={s.screen}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-      {!doctor.verified && <Banner text={t.notVerified} />}
-      <H1>{fmtDay(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })}</H1>
-      <DayStrip value={day} onChange={setDay} />
+    <Screen refresh={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+      <Hero subtitle={day === today() ? t.welcomeDoctor : undefined} title={fmtDayCap(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })}>
+        <DayStrip value={day} onChange={setDay} onDark />
+      </Hero>
+      <Body overlap={false}>
+        {!doctor.verified && <Banner text={t.notVerified} />}
 
-      <View style={{ flexDirection: 'row', gap: 8, marginVertical: 12 }}>
-        {[[live.length, t.appts], [live.filter((a) => a.status === 'pending').length, t.toConfirm], [free, t.free]].map(([n, label]) => (
-          <View key={String(label)} style={{ flex: 1, backgroundColor: C.soft, borderRadius: 14, padding: 12 }}>
-            <Text style={{ fontSize: 26, fontWeight: '700', color: C.ink }}>{n}</Text>
-            <Text style={{ fontSize: 13, color: C.muted }}>{label}</Text>
+        <View style={{ flexDirection: 'row', gap: 10, marginBottom: 6 }}>
+          {stats.map(([n, label, color, icon]) => (
+            <Card key={label} style={{ flex: 1, padding: 12, marginBottom: 0 }}>
+              <Icon name={icon as never} size={20} color={color} />
+              <Text style={{ fontSize: 28, fontWeight: '800', color: C.ink, marginTop: 4 }}>{n}</Text>
+              <Text style={{ fontSize: 13, color: C.muted }}>{label}</Text>
+            </Card>
+          ))}
+        </View>
+
+        <View style={{ height: 14 }} />
+        {list === null ? <Loading /> : list.length === 0 ? <Card><Empty text={t.noAppts} /></Card> : list.map((a) => (
+          <View key={a.id} style={{ flexDirection: 'row', gap: 12, opacity: a.status === 'cancelled' ? 0.5 : 1 }}>
+            {/* Time column with a timeline dot */}
+            <View style={{ width: 58, alignItems: 'flex-end', paddingTop: 16 }}>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink }}>{hhmm(a.start_time)}</Text>
+            </View>
+            <Card style={{ flex: 1, borderStartWidth: 4, borderStartColor: statusColor[a.status] } as never}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
+                <Text style={{ fontSize: 17, fontWeight: '800', color: C.ink, flexShrink: 1 }}>{a.patient_name}</Text>
+                <StatusChip status={a.status} />
+              </View>
+              {!!a.reason && <Text style={{ color: C.muted, fontSize: 15, marginTop: 4 }}>{a.reason}</Text>}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                {!!a.patient_phone && <Pill icon="call-outline" text={a.patient_phone} />}
+                {a.booked_by === 'ai' && <Pill icon="sparkles" text={t.bookedByAi} color={C.ok} bg={C.okSoft} />}
+              </View>
+              {a.status !== 'cancelled' && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                  {a.status === 'pending' && <Button small icon="checkmark" label={t.confirm} onPress={() => setStatus(a.id, 'confirmed')} />}
+                  <Button small kind="line" icon="close" label={t.cancel} onPress={() => setStatus(a.id, 'cancelled')} />
+                </View>
+              )}
+            </Card>
           </View>
         ))}
-      </View>
-
-      {list === null ? <Loading /> : list.length === 0 ? <Empty text={t.noAppts} /> : list.map((a) => (
-        <View key={a.id} style={{ flexDirection: 'row', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderColor: C.line, opacity: a.status === 'cancelled' ? 0.55 : 1 }}>
-          <Text style={{ fontSize: 22, fontWeight: '700', color: C.ink, minWidth: 64 }}>{hhmm(a.start_time)}</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>{a.patient_name}</Text>
-            <P muted small>{[a.reason || '—', a.patient_phone].filter(Boolean).join(' · ')}</P>
-            {a.booked_by === 'ai' && <P muted small>{t.bookedByAi}</P>}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, alignItems: 'center' }}>
-              <StatusChip status={a.status} />
-              {a.status === 'pending' && <Button label={t.confirm} onPress={() => setStatus(a.id, 'confirmed')} style={{ minHeight: 40 }} />}
-              {a.status !== 'cancelled' && <Button kind="line" label={t.cancel} onPress={() => setStatus(a.id, 'cancelled')} style={{ minHeight: 40 }} />}
-            </View>
-          </View>
-        </View>
-      ))}
-    </ScrollView>
+      </Body>
+    </Screen>
   );
 }

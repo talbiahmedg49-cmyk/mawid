@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useI18n } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import type { Doctor } from '../../lib/types';
-import { C, Empty, H1, Loading } from '../../components/ui';
+import { Avatar, C, Empty, Hero, Loading } from '../../components/ui';
 import { Thread } from '../../components/Thread';
 
 export function PatientChatScreen() {
@@ -58,22 +58,25 @@ export function PatientChatScreen() {
   }
 
   if (doctors === null) return <Loading />;
-  if (!doctors.length || !doc) return <View style={{ padding: 16 }}><H1>{t.tChat}</H1><Empty text={t.noDoctors} /></View>;
+  if (!doctors.length || !doc) return <View style={{ flex: 1, backgroundColor: C.page }}><Hero title={t.tChat} /><Empty icon="chatbubbles-outline" text={t.noDoctors} /></View>;
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
-        <H1>{t.chatWith}</H1>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
-          {doctors.map((d) => (
-            <Pressable key={d.id} onPress={() => setDoc(d)} accessibilityRole="button" accessibilityState={{ selected: d.id === doc.id }}
-              style={{ borderWidth: 1, borderRadius: 99, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center',
-                borderColor: d.id === doc.id ? C.pri : C.line, backgroundColor: d.id === doc.id ? C.priSoft : C.bg }}>
-              <Text style={{ color: d.id === doc.id ? C.pri : C.ink, fontWeight: d.id === doc.id ? '600' : '400' }}>{d.display_name}</Text>
-            </Pressable>
-          ))}
+    <View style={{ flex: 1, backgroundColor: C.page }}>
+      <Hero compact title={t.chatWith}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {doctors.map((d) => {
+            const on = d.id === doc.id;
+            return (
+              <Pressable key={d.id} onPress={() => setDoc(d)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 99, paddingLeft: 4, paddingRight: 14, minHeight: 44,
+                  backgroundColor: on ? '#fff' : 'rgba(255,255,255,0.16)' }}>
+                <Avatar name={d.display_name} size={36} />
+                <Text style={{ color: on ? C.pri : '#fff', fontWeight: '700' }}>{d.display_name}</Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
-      </View>
+      </Hero>
       <Thread
         key={doc.id}
         conversationId={convoId}
